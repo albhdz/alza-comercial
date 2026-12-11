@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><title>ALZA COMERCIAL</title><style>*{box-sizing:border-box}body{background:#101012;color:#eee;font:16px system-ui;max-width:850px;margin:auto;padding:24px 16px}h1{color:#dfbd80;letter-spacing:4px;margin:0}small{color:#aaa}article,form{background:#1d1d21;padding:16px;border-radius:16px;margin:12px 0}input,select,button{font:inherit;padding:12px;border-radius:9px;border:1px solid #444;background:#292929;color:white}input,select{width:100%;margin:6px 0 12px}button{background:#dfbd80;color:#111;font-weight:bold;margin:4px}nav{display:flex;overflow:auto}nav button{white-space:nowrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid article{margin:0}.amount{color:#dfbd80;font-size:22px;font-weight:bold}[hidden]{display:none!important}</style><h1>ALZA</h1><small>C O M E R C I A L</small><p id="status">Conectando…</p><form id="login" hidden><h2>Acceso privado</h2><input name="email" type="email" placeholder="Correo" required><input name="password" type="password" placeholder="Contraseña" required><button>Entrar</button></form><main id="main" hidden><button id="logout">Salir</button><nav id="nav"></nav><section id="view"></section></main><script type="module">
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><title>ALZA COMERCIAL</title><style>*{box-sizing:border-box}body{margin:auto;max-width:900px;padding:28px 18px 110px;background:#10141b;color:#f5f5f7;font:15px -apple-system,system-ui}h1{color:#e8c88f;letter-spacing:7px;margin:0}small{color:#a3adbb}h2{font-size:26px;letter-spacing:-1px}article,form{background:#1b2330;border:1px solid #ffffff12;border-radius:20px;padding:20px;margin:12px 0}input,select,button{font:inherit;border:1px solid #ffffff20;border-radius:12px;padding:14px;background:#111720;color:white}input,select{width:100%;margin:8px 0 16px;font-size:16px}button{background:#e8c88f;color:#17130c;font-weight:700;cursor:pointer}button:active{transform:scale(.96)}form button{width:100%}label{color:#b9c4d2;font-size:13px}nav{position:fixed;bottom:0;left:0;right:0;display:flex;overflow:auto;background:#1b2330;padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:10;justify-content:space-between}nav button{background:none;color:#a3adbb;border:0;font-size:11px;padding:8px;white-space:nowrap}nav button:before{display:block;font-size:24px;content:'◇'}nav button:nth-child(1):before{content:'⌂'}nav button:nth-child(2):before{content:'▣'}nav button:nth-child(3):before{content:'↗'}nav button:nth-child(4):before{content:'◷'}nav button.active{color:#e8c88f}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid article{margin:0;min-width:0}.grid article:first-child{grid-column:1/-1;background:linear-gradient(120deg,#f1d6a2,#ad854b);color:#211a10}.grid article:first-child small,.grid article:first-child .amount{color:#211a10}.grid article:first-child .amount{font-size:36px}.amount{font-size:clamp(18px,5vw,28px);font-weight:750;color:#e8c88f;margin-top:10px}.quick{display:flex;gap:8px;margin:18px 0}.quick button{flex:1;font-size:12px;padding:12px 5px}.bar{height:12px;background:#394353;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:#e8c88f;border-radius:20px}#logout{position:absolute;right:18px;top:25px;font-size:12px;background:#242e3d;color:white}#status{font-size:12px;color:#9dbfae}[hidden]{display:none!important}</style><h1>ALZA</h1><small>C O M E R C I A L</small><p id="status">Conectando…</p><form id="login" hidden><h2>Acceso privado</h2><input name="email" type="email" placeholder="Correo" required><input name="password" type="password" placeholder="Contraseña" required><button>Entrar</button></form><main id="main" hidden><button id="logout">Salir</button><nav id="nav"></nav><section id="view"></section></main><script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js';
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js';
 import {getFirestore,doc,onSnapshot,runTransaction} from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
@@ -8,8 +8,8 @@ function status(s){$('status').textContent=s}async function change(fn){if(!ready
 $('login').onsubmit=async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,e.target.email.value,e.target.password.value);e.target.reset()}catch(e){status(e.code)}};$('logout').onclick=()=>signOut(auth);
 onAuthStateChanged(auth,u=>{unsub?.();ready=false;d=empty();$('view').innerHTML='';$('main').hidden=true;$('login').hidden=!!u;if(!u){status('Acceso privado');return}if(u.uid!=='AjSLiGzzIifkdB7qBorpFA9UBOD2'){signOut(auth);return}unsub=onSnapshot(ref,s=>{d=s.exists()?s.data():empty();ready=true;$('main').hidden=false;status('ALZA · '+(s.metadata.fromCache?'Caché':'Conectado'));render()},e=>status(e.code))});
 const field=(l,n,t='text',a='')=>'<label>'+l+'<input required name="'+n+'" type="'+t+'" '+a+'></label>',num=(l,n)=>field(l,n,'number','min="0" step="0.01"'),sel=(l,n,o)=>'<label>'+l+'<select name="'+n+'">'+o.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('')+'</select></label>',form=h=>'<form id="op">'+h+'<button>Guardar</button></form>',tile=(l,n)=>'<article><small>'+l+'</small><div class="amount">'+money(n)+'</div></article>',sales=()=>d.sales.map(s=>[s.id,s.client+' · '+s.product]);
-function render(){let h='<h2>'+tab+'</h2>';if(tab==='Inicio')h+='<div class="grid">'+tile('Efectivo',sum(d.moves,m=>m.kind==='Aportación'?m.amount:-m.amount)-sum(d.items,i=>i.cost)+sum(d.sales,s=>paid(s)-cp(s)))+tile('Inventario',sum(d.items.filter(i=>!d.sales.some(s=>s.item===i.id)),i=>i.cost))+tile('Por cobrar',sum(d.sales,due))+tile('Utilidad proyectada',sum(d.sales,s=>s.total-s.cost-comm(s))-sum(d.moves.filter(m=>m.kind==='Gasto'),m=>m.amount))+tile('Comisiones pendientes',sum(d.sales,s=>comm(s)-cp(s)))+'</div><p><small>Importes antes de impuestos.</small></p>';
-if(tab==='Compras')h+=form(field('Producto','product')+field('Proveedor','supplier')+num('Costo por unidad','cost'))+d.items.map(i=>'<article>'+esc(i.product)+' · '+money(i.cost)+' · '+(d.sales.some(s=>s.item===i.id)?'Vendido':'Disponible')+'</article>').join('');
+function render(){let h='<h2>'+(tab==='Inicio'?'Tu negocio, en control.':tab)+'</h2>';document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='Inicio')h+='<div class="grid">'+tile('Efectivo',sum(d.moves,m=>m.kind==='Aportación'?m.amount:-m.amount)-sum(d.items,i=>i.cost)+sum(d.sales,s=>paid(s)-cp(s)))+tile('Inventario',sum(d.items.filter(i=>!d.sales.some(s=>s.item===i.id)),i=>i.cost))+tile('Por cobrar',sum(d.sales,due))+tile('Utilidad proyectada',sum(d.sales,s=>s.total-s.cost-comm(s))-sum(d.moves.filter(m=>m.kind==='Gasto'),m=>m.amount))+tile('Comisiones pendientes',sum(d.sales,s=>comm(s)-cp(s)))+'</div><p><small>Importes antes de impuestos.</small></p>';
+if(tab==='Inicio'){let total=sum(d.sales,s=>s.total),received=sum(d.sales,paid),pct=total?Math.round(received/total*100):0;h+='<div class="quick"><button data-tab="Compras">＋ Compra</button><button data-tab="Ventas">＋ Venta</button><button data-tab="Cobranza">Cobrar</button></div><article><small>RENDIMIENTO DE COBRANZA</small><h2>'+pct+'%</h2><div class="bar"><i style="width:'+pct+'%"></i></div><p>'+money(received)+' cobrados de '+money(total)+'</p></article>'}if(tab==='Compras')h+=form(field('Producto','product')+field('Proveedor','supplier')+num('Costo por unidad','cost'))+d.items.map(i=>'<article>'+esc(i.product)+' · '+money(i.cost)+' · '+(d.sales.some(s=>s.item===i.id)?'Vendido':'Disponible')+'</article>').join('');
 if(tab==='Ventas'){let a=d.items.filter(i=>!d.sales.some(s=>s.item===i.id));h+=a.length?form(sel('Producto','item',a.map(i=>[i.id,i.product]))+field('Cliente','client')+sel('Modalidad','mode',[['contado','Contado'],['credito','Crédito']])+num('Precio final','total')+num('Enganche (0 si contado)','down')+field('Cuotas (1 si contado)','count','number','min="1" max="365" value="1"')+field('Primer vencimiento','first','date')+sel('Frecuencia','freq',[['7','Semanal'],['15','Cada 15 días'],['30','Cada 30 días'],['1','Diaria']])):'Registra una compra primero.'}
 if(tab==='Cobranza')h+=d.sales.map(s=>{let rows='',remaining=paid(s)-s.down;if(s.mode==='credito')for(let j=0;j<s.count;j++){let q=Math.floor((s.total-s.down)/s.count)+(j<(s.total-s.down)%s.count?1:0),dt=new Date(s.first+'T12:00:00');dt.setDate(dt.getDate()+j*s.freq);let a=Math.min(q,Math.max(0,remaining));remaining-=a;rows+='<p>'+dt.toLocaleDateString('es-MX')+' · '+money(q)+' · Pendiente '+money(q-a)+'</p>'}return '<article>'+esc(s.client)+' · '+esc(s.product)+'<p>Saldo '+money(due(s))+'</p>'+(due(s)>0?'<button data-pay="'+s.id+'">Abonar</button>':'Liquidado')+'<details><summary>Cuotas e historial</summary>'+rows+s.payments.map(p=>'<p>'+esc(p.date.slice(0,10))+' · '+money(p.amount)+'</p>').join('')+'</details></article>'}).join('');
 if(tab==='Comisiones')h+=(d.sales.length?form(sel('Venta','sale',sales())+field('Colaborador','person')+num('Comisión total','amount')+num('Pagado ahora','paid')):'Sin ventas')+d.sales.flatMap(s=>s.commissions.map(c=>'<article>'+esc(c.person)+' · '+esc(s.product)+'<p>Pendiente '+money(c.amount-c.paid)+'</p>'+(c.amount>c.paid?'<button data-sale="'+s.id+'" data-cid="'+c.id+'">Pagar</button>':'Pagada')+'</article>')).join('');
@@ -18,148 +18,4 @@ if(tab==='Respaldo')h+='<button id="export">Exportar JSON</button>';
 $('view').innerHTML=h;let f=$('op');if(f)f.onsubmit=async e=>{e.preventDefault();let x=Object.fromEntries(new FormData(f)),t=tab,b=f.querySelector('button');b.disabled=true;try{await change(a=>{if(t==='Compras'){let cost=cents(x.cost);if(cost<=0)throw Error('Costo inválido');a.items.push({id:id(),product:x.product,supplier:x.supplier,cost,date:date()})}if(t==='Ventas'){let i=a.items.find(i=>i.id===x.item),total=cents(x.total),down=x.mode==='contado'?total:cents(x.down);if(!i||a.sales.some(s=>s.item===i.id)||total<=0||down>total)throw Error('Venta inválida');a.sales.push({id:id(),item:i.id,product:i.product,cost:i.cost,client:x.client,mode:x.mode,total,down,count:Number(x.count),freq:Number(x.freq),first:x.first,payments:[],commissions:[],date:date()})}if(t==='Comisiones'){let s=a.sales.find(s=>s.id===x.sale),amount=cents(x.amount),paid=cents(x.paid);if(!s||amount<=0||paid>amount)throw Error('Comisión inválida');s.commissions.push({id:id(),person:x.person,amount,paid,date:date()})}if(t==='Capital'){let amount=cents(x.amount);if(amount<=0)throw Error('Importe inválido');a.moves.push({id:id(),kind:x.kind,amount,note:x.note,date:date()})}});f.reset();status('Guardado')}catch(e){status(e.message)}finally{b.disabled=false}};if($('export'))$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='alza.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}}
 $('nav').innerHTML=['Inicio','Compras','Ventas','Cobranza','Comisiones','Capital','Respaldo'].map(t=>'<button data-tab="'+t+'">'+t+'</button>').join('');
 $('main').onclick=async e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.tab){tab=b.dataset.tab;render();return}if(b.dataset.pay||b.dataset.sale){let r=prompt('Importe en pesos');if(r===null)return;let n=cents(r);if(!Number.isSafeInteger(n)||n<=0)return status('Importe inválido');b.disabled=true;try{await change(a=>{let s=a.sales.find(s=>s.id===(b.dataset.pay||b.dataset.sale));if(!s)throw Error('Venta no encontrada');if(b.dataset.pay){if(n>due(s))throw Error('Supera saldo');s.payments.push({id:id(),amount:n,date:date()})}else{let c=s.commissions.find(c=>c.id===b.dataset.cid);if(!c||n>c.amount-c.paid)throw Error('Supera saldo');c.paid+=n}});status('Pago guardado')}catch(e){status(e.message)}finally{b.disabled=false}}};
-</script></html> 
-<style>
-:root {
-  color-scheme: dark;
-  --gold: #e7c78d;
-  --muted: #989ba8;
-}
-body {
-  background: radial-gradient(ellipse at top,#29251e,#101115 45%);
-  font-family: -apple-system,BlinkMacSystemFont,system-ui;
-  padding: 28px 18px 120px;
-  min-height: 100dvh;
-}
-h1 {
-  font-size: 36px;
-  letter-spacing: 8px;
-  color: var(--gold);
-}
-h2 {
-  font-size: 25px;
-  letter-spacing: -1px;
-}
-article,form {
-  background: linear-gradient(145deg,#252730,#191a20);
-  border: 1px solid #ffffff12;
-  border-radius: 22px;
-  padding: 20px;
-  box-shadow: 0 8px 24px #0003;
-}
-input,select {
-  background: #111218;
-  border: 1px solid #ffffff18;
-  border-radius: 13px;
-  padding: 15px;
-  font-size: 16px;
-}
-button {
-  border: 0;
-  border-radius: 13px;
-  background: var(--gold);
-  padding: 14px;
-  transition: transform .15s;
-}
-button:active {
-  transform: scale(.94);
-}
-form button {
-  width: 100%;
-  margin: 0;
-}
-label {
-  font-size: 13px;
-  color: #c8c9d0;
-}
-small {
-  color: var(--muted);
-}
-.grid {
-  gap: 12px;
-}
-.grid article {
-  min-width: 0;
-}
-.grid article:first-child {
-  grid-column: 1/-1;
-  background: linear-gradient(120deg,#eed4a0,#b18b52);
-  color: #211a10;
-  padding: 26px;
-}
-.grid article:first-child small,
-.grid article:first-child .amount {
-  color: #211a10;
-}
-.grid article:first-child .amount {
-  font-size: 36px;
-}
-.amount {
-  color: var(--gold);
-  font-size: 25px;
-  letter-spacing: -1px;
-  margin-top: 10px;
-}
-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 99;
-  background: #17181fee;
-  backdrop-filter: blur(24px);
-  border-top: 1px solid #ffffff15;
-  padding: 8px 4px calc(12px + env(safe-area-inset-bottom));
-  justify-content: space-around;
-}
-nav button {
-  background: transparent;
-  color: #999ba6;
-  font-size: 10px;
-  padding: 8px;
-  margin: 0;
-}
-nav button::before {
-  display: block;
-  font-size: 24px;
-  margin-bottom: 5px;
-}
-nav button:nth-child(1)::before {content:"⌂"}
-nav button:nth-child(2)::before {content:"▣"}
-nav button:nth-child(3)::before {content:"↗"}
-nav button:nth-child(4)::before {content:"◷"}
-nav button:nth-child(5)::before {content:"◎"}
-nav button:nth-child(6)::before {content:"＄"}
-nav button:nth-child(7)::before {content:"⇩"}
-nav button.active {
-  color: var(--gold);
-  background: #e7c78d15;
-}
-#logout {
-  position: absolute;
-  right: 16px;
-  top: 25px;
-  background: #ffffff10;
-  color: #aaa;
-  font-size: 12px;
-}
-#status {
-  color: #83b89a;
-  font-size: 12px;
-}
-#view {
-  animation: entrada .3s ease;
-}
-@keyframes entrada {
-  from {opacity:0;transform:translateY(8px)}
-  to {opacity:1;transform:translateY(0)}
-}
-</style>
-<script>
-document.addEventListener('click',e=>{
-  const b=e.target.closest('nav button');
-  if(!b)return;
-  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
-  b.classList.add('active');
-});
-</script>
+</script></html>
